@@ -50,10 +50,11 @@ h1 { max-width: 580px; margin-bottom: 14px; font-size: clamp(2rem, 4vw, 3.5rem);
 .calendar-hint { margin-bottom: 24px; color: var(--muted); font-size: .85rem; }
 .storage-message { padding: 12px 14px; border-radius: 10px; color: #754527; background: #fff0dc; font-size: .85rem; }
 .days-grid { display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); gap: 8px; }
-.day { display: grid; min-width: 0; aspect-ratio: 1; padding: 0; place-items: center; border: 1px solid var(--line); border-radius: 10px; color: #515953; background: #fff; cursor: pointer; font-size: .78rem; font-variant-numeric: tabular-nums; transition: background 120ms ease, color 120ms ease, transform 120ms ease; }
+.day { position: relative; display: grid; min-width: 0; aspect-ratio: 1; padding: 0; place-items: center; border: 1px solid #d9ddd4; border-radius: 10px; color: #515953; background: #fff; cursor: pointer; font-size: .78rem; font-variant-numeric: tabular-nums; transition: background 120ms ease, color 120ms ease, transform 120ms ease; }
 .day:hover { background: #f1f3ec; transform: scale(1.06); }
 .day:focus-visible, .year-arrow:focus-visible, .reset-button:focus-visible { outline: 3px solid #96ba5a; outline-offset: 2px; }
 .day.is-marked { border-color: #c5e65c; color: #253d2b; background: var(--green); font-weight: 700; }
+.day.is-marked::after { position: absolute; top: 2px; right: 2px; display: grid; width: 13px; height: 13px; place-items: center; border-radius: 50%; color: #fff; background: #244d37; content: "✓"; font-size: 9px; line-height: 1; }
 .day.is-marked:hover { background: #c5e65c; }
 .legend { display: flex; align-items: center; gap: 8px; margin: 22px 0 0; color: var(--muted); font-size: .78rem; }
 .legend-mark { display: grid; width: 20px; height: 20px; place-items: center; border-radius: 50%; color: #253d2b; background: var(--green); font-size: .72rem; font-weight: 700; }
