@@ -1,6 +1,6 @@
 # Calendario 365
 
-Calendario anual para marcar cada día y llevar el progreso del año. Funciona en celular y computadora; las marcas se guardan en el almacenamiento local del navegador y no se sincronizan entre dispositivos.
+Muestra los días del 1 al 365 en una cuadrícula continua para marcar cada día y llevar el progreso del año. Funciona en celular y computadora; las marcas se guardan en el almacenamiento local del navegador y no se sincronizan entre dispositivos.
 
 ## GitHub Pages
 

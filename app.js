@@ -1,7 +1,6 @@
-const monthNames = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
-const weekdays = ["L", "M", "X", "J", "V", "S", "D"];
+const totalDays = 365;
 const storagePrefix = "calendario365-marked-v1-";
-const monthsGrid = document.querySelector("#months-grid");
+const daysGrid = document.querySelector("#days-grid");
 const calendarYear = document.querySelector("#calendar-year");
 const progressCount = document.querySelector("#progress-count");
 const progressTrack = document.querySelector("#progress-track");
@@ -12,10 +11,6 @@ const resetButton = document.querySelector("#reset-button");
 let year = new Date().getFullYear();
 let markedDays = new Set();
 let storageAvailable = true;
-
-function daysInYear(value) {
-  return (new Date(value + 1, 0, 1) - new Date(value, 0, 1)) / 86400000;
-}
 
 function showStorageError(message) {
   storageMessage.textContent = message;
@@ -30,11 +25,10 @@ function loadMarks() {
     const saved = localStorage.getItem(storagePrefix + year);
     if (saved === null) return;
     const parsed = JSON.parse(saved);
-    const yearLength = daysInYear(year);
     if (!Array.isArray(parsed) || parsed.some((day) => !Number.isInteger(day))) {
       throw new Error("Formato de marcas no válido.");
     }
-    markedDays = new Set(parsed.filter((day) => day >= 1 && day <= yearLength));
+    markedDays = new Set(parsed.filter((day) => day >= 1 && day <= totalDays));
   } catch (error) {
     storageAvailable = false;
     showStorageError("No pudimos leer las marcas guardadas. Puedes seguir usando el calendario, pero los cambios no se conservarán.");
@@ -52,7 +46,6 @@ function saveMarks() {
 }
 
 function updateProgress() {
-  const totalDays = daysInYear(year);
   const count = markedDays.size;
   const percentage = Math.round((count / totalDays) * 100);
   progressCount.textContent = `${count} de ${totalDays} días`;
@@ -66,66 +59,28 @@ function updateProgress() {
       : `${percentage}% del año marcado`;
 }
 
-function dayOfYear(monthIndex, day) {
-  return Math.floor((new Date(year, monthIndex, day) - new Date(year, 0, 1)) / 86400000) + 1;
-}
-
 function renderCalendar() {
   calendarYear.textContent = String(year);
-  monthsGrid.replaceChildren();
-  monthNames.forEach((monthName, monthIndex) => {
-    const card = document.createElement("section");
-    card.className = "month-card";
-    const heading = document.createElement("h3");
-    heading.textContent = monthName;
-    card.append(heading);
-    const weekdayRow = document.createElement("div");
-    weekdayRow.className = "weekdays";
-    weekdayRow.setAttribute("aria-hidden", "true");
-    weekdays.forEach((weekday) => {
-      const label = document.createElement("span");
-      label.textContent = weekday;
-      weekdayRow.append(label);
+  daysGrid.replaceChildren();
+  for (let day = 1; day <= totalDays; day += 1) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "day";
+    button.textContent = String(day);
+    button.dataset.day = String(day);
+    button.setAttribute("aria-label", `Día ${day} de ${totalDays} del año ${year}`);
+    button.setAttribute("aria-pressed", String(markedDays.has(day)));
+    if (markedDays.has(day)) button.classList.add("is-marked");
+    button.addEventListener("click", () => {
+      if (markedDays.has(day)) markedDays.delete(day);
+      else markedDays.add(day);
+      button.classList.toggle("is-marked", markedDays.has(day));
+      button.setAttribute("aria-pressed", String(markedDays.has(day)));
+      saveMarks();
+      updateProgress();
     });
-    card.append(weekdayRow);
-    const daysGrid = document.createElement("div");
-    daysGrid.className = "days-grid";
-    const firstWeekday = (new Date(year, monthIndex, 1).getDay() + 6) % 7;
-    for (let blank = 0; blank < firstWeekday; blank += 1) {
-      const spacer = document.createElement("span");
-      spacer.className = "day-spacer";
-      spacer.setAttribute("aria-hidden", "true");
-      daysGrid.append(spacer);
-    }
-    const monthLength = new Date(year, monthIndex + 1, 0).getDate();
-    for (let day = 1; day <= monthLength; day += 1) {
-      const dayNumber = dayOfYear(monthIndex, day);
-      const date = new Date(year, monthIndex, day);
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "day";
-      button.textContent = String(day);
-      button.dataset.day = String(dayNumber);
-      button.setAttribute("aria-label", `${day} de ${monthName} de ${year}`);
-      button.setAttribute("aria-pressed", String(markedDays.has(dayNumber)));
-      if (markedDays.has(dayNumber)) button.classList.add("is-marked");
-      if (date.toDateString() === new Date().toDateString()) {
-        button.classList.add("is-today");
-        button.setAttribute("aria-current", "date");
-      }
-      button.addEventListener("click", () => {
-        if (markedDays.has(dayNumber)) markedDays.delete(dayNumber);
-        else markedDays.add(dayNumber);
-        button.classList.toggle("is-marked", markedDays.has(dayNumber));
-        button.setAttribute("aria-pressed", String(markedDays.has(dayNumber)));
-        saveMarks();
-        updateProgress();
-      });
-      daysGrid.append(button);
-    }
-    card.append(daysGrid);
-    monthsGrid.append(card);
-  });
+    daysGrid.append(button);
+  }
   updateProgress();
 }
 
